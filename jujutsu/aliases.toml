@@ -1,6 +1,13 @@
 #:schema https://docs.jj-vcs.dev/latest/config-schema.json
+
 [revset-aliases]
-"closest_merge(to)" = "heads(::to & merges())"
+"closest_bookmark(to)" = { definition = "heads(::to & bookmarks())", doc = "The closest bookmark to something." }
+"closest_merge(to)" = { definition = "heads(::to & merges())", doc = "The closest merge to something." }
+"closest_pushable(to)" = { definition = 'heads(::to & mutable() & ~empty() & description(regex:".+"))', doc = "The closest mutable nonempty described commit to something." }
+at = { definition = "@", doc = "PowerShell-friendly equivalent of '@'" }
 
 [aliases]
-stack = ["rebase", "--after", "trunk()", "--before", "closest_merge(@)", "--revision"]
+stack = { definition = ["rebase", "--after", "trunk()", "--before", "closest_merge(@)", "--revision"], doc = "Insert a revset between the trunk and the most recent (mega)merge." }
+stage = { definition = ["stack", "closest_merge(@)+:: ~ empty()"], doc = "Stack all non-empty commits since megamerge." }
+restack = { definition = ["rebase", "--onto", "trunk()", "--source", "roots(trunk()..) & mutable()", "--simplify-parents"], doc = "Rebase all mutable commits onto trunk." }
+tug = { definition = ["bookmark", "move", "--from", "closest_bookmark(@)", "--to", "closest_pushable(@)"], doc = "Advance the closest bookmark to the closest pushable commit" }
